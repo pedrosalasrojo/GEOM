@@ -810,11 +810,10 @@ shapley_eop <- function(data, model, vars, ntree = 1, wts = NA,
   
   (rel_shap_max)
   (rel_shap_max_eop)  
-  return(list(`shapval` = shapval, `rel_shapval` = rel_shapval, `rel_shap_max` = rel_shap_max, 
+  return(list(`shapval` = shapval, `rel_shapval` = rel_shapval, `rel_shap_max` = rel_shap_max,
               `shapval_eop` = shapval_eop, `rel_shap_max_eop` = rel_shap_max_eop,
-              `shapval_eopx` = shapval_eopx, `rel_shap_max_eopx` = rel_shap_max_eopx,
-              `all_results` = g_results)) 
-  
+              `shapval_eopx` = shapval_eopx, `rel_shap_max_eopx` = rel_shap_max_eopx))
+
 }
 
 
