@@ -2,16 +2,30 @@
 #         Author: Pedro Salas Rojo, Paolo Brunori, and Pedro Torres-Lopez
 #         Name of project: Estimate Ex-ante IOp with Trees and Random Forests
 
-rm(list = ls(all.names = TRUE)) 
+rm(list = ls(all.names = TRUE))
 library(tidyverse)
 library(haven)
 library(dineq)
 
+# Locate this script's own folder, so paths below work regardless of the
+# current working directory (works via RStudio "Source", source(), or Rscript)
+get_script_dir <- function() {
+  cmd_args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- sub("^--file=", "", cmd_args[grep("^--file=", cmd_args)])
+  if (length(file_arg) == 1) return(dirname(normalizePath(file_arg)))
+  for (fr in rev(sys.frames())) {
+    if (!is.null(fr$ofile)) return(dirname(normalizePath(fr$ofile)))
+  }
+  warning("Could not auto-detect script location; using current working directory instead.")
+  getwd()
+}
+repo_root <- dirname(get_script_dir())
+
 # Get ex ante functions
-source("Exante_IOp/functions_exante.R")
+source(file.path(repo_root, "Exante_IOp", "functions_exante.R"))
 
 # Get data ----
-data <- read.csv("Exante_IOp/data.csv")
+data <- read.csv(file.path(repo_root, "Exante_IOp", "data.csv"))
 
 # Store the factored circumstances with the labels you want to show in the plotted tree
 data$Sex <- factor(data$sex)

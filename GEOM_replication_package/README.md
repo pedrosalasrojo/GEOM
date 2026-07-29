@@ -4,11 +4,8 @@ Replication package for the R functions used to estimate **Inequality of Opportu
 **Global Estimates of Opportunity and Mobility (GEOM)** database, prepared for the Nature Portfolio
 "Code and Software Submission Checklist".
 
-- **Paper:** https://researchonline.lse.ac.uk/id/eprint/130992/
 - **Database:** https://geom.ecineq.org/
 - **Code repository (open source, GitHub):** https://github.com/pedrosalasrojo/GEOM
-- **Commit used to build this package:** `5bf019a` (2026-07-29), which already includes the three
-  corrections described under "Notes on this package" below.
 
 ### Authors
 - Paolo Brunori — http://www.unicaldine.it/
@@ -131,18 +128,11 @@ needs compiling.
 
 **Instructions to run on data**
 
-Open R (or RStudio) and set the working directory to this folder — the one containing `Exante_IOp/`,
-`Expost_IOp/` and `shapley/` — for example:
-
-```r
-setwd("path/to/GEOM_replication_package")
-```
-
-Then run each demo script with its relative path. Each script is self-contained (it clears the
-workspace and loads what it needs), so they can be run in any order. Note that `shapley/shapley.R`
-reuses the functions and data from `Expost_IOp/` (it sources `Expost_IOp/functions_exante.R` and
-`Expost_IOp/functions_expost.R`, and reads `Expost_IOp/data.csv`), so `Expost_IOp/` must stay in
-place even if you only want to run the Shapley demo:
+Each demo script locates its own folder automatically, so there is no need to set the working
+directory first — just open a script and run it, from RStudio (open the file and click "Source"),
+from an R console (`source()` with the script's path), or from a terminal (`Rscript` with the
+script's path). Each script is self-contained (it clears the workspace and loads what it needs), so
+they can be run in any order:
 
 ```r
 source("Exante_IOp/exante_iop.R")            # ex-ante IOp: ctree + random forest
@@ -152,9 +142,11 @@ source("shapley/shapley.R")                  # Shapley-value decomposition of IO
 ```
 
 Equivalently, from a terminal: `Rscript Exante_IOp/exante_iop.R`, etc. (for the Shapley demo:
-`Rscript shapley/shapley.R`). All four scripts set a random
-seed (`set.seed()`) before every stochastic step, so the numeric results below are exactly
-reproducible.
+`Rscript shapley/shapley.R`). Note that `shapley/shapley.R` reuses the functions and data from
+`Expost_IOp/` (it sources `Expost_IOp/functions_exante.R` and `Expost_IOp/functions_expost.R`, and
+reads `Expost_IOp/data.csv`), so `Expost_IOp/` must stay next to `shapley/` even if you only want to
+run the Shapley demo. All four scripts set a random seed (`set.seed()`) before every stochastic
+step, so the numeric results below are exactly reproducible.
 
 **Expected output**
 
@@ -237,55 +229,3 @@ which are estimated on confidential/restricted household survey microdata assemb
 database (https://geom.ecineq.org/). Applying these same functions to the appropriate country-year
 microdata, following the model specifications described in the paper's Methods section, reproduces
 the GEOM IOp estimates.
-
----
-
-## Notes on this package
-
-**Bug fixes (also applied to the public GitHub repository).** Building this package surfaced two
-bugs and one portability issue in the code, all verified by running the four demo scripts end to
-end. All three were reviewed and explicitly authorized before being applied, and are now part of
-GitHub commit `5bf019a` — this package and the current GitHub repository are in sync on these three
-points:
-
-1. **`Expost_IOp/functions_expost.R` — `get_trtree()`.** Two earlier commits on the repository
-   ("Removed unused code", "Get unused functions", 2026-02-22) had removed the `lenv`/`share_lenv`
-   parameters and the lower-envelope calculation from `get_trtree()`, believing them unused. In
-   fact, `expost_iop.R` and `functions_shapley.R` still called `get_trtree()` with these arguments,
-   so the demo failed with *"unused arguments (lenv = TRUE, share_lenv = 0.1)"*. `get_trtree()` was
-   restored to the version that predates those two commits (verified line-by-line against the
-   repository's git history). No other function or calculation was changed.
-
-2. **`functions_shapley.R` — `shapley_eop()`.** The function's return list included
-   `` `all_results` = g_results ``, where `g_results` is never created inside `shapley_eop()` (this
-   entry appears to be left over from the unrelated `shapley()` function, present since the
-   repository's first commit). This caused *"object 'g_results' not found"* the moment
-   `shapley_eop()` tried to return. `shapley.R` never uses this list entry — only
-   `rel_shap_max_eop`/`rel_shap_max_eopx`, which are computed correctly — so that one broken entry
-   was simply removed from the return list. No calculation was changed.
-
-3. **File paths.** The original scripts loaded functions and data with a leading slash, e.g.
-   `source("/Exante_IOp/functions_exante.R")` and `read.csv("/Exante_IOp/data.csv")`
-   (`exante_iop_withtuning.R` and `shapley.R` additionally duplicated the folder name in the data
-   path, e.g. `"/Exante_IOp/Exante_IOp/data.csv"`). A leading `/` is not a relative path: R resolves
-   it as the root of the current drive on Windows, or the filesystem root on macOS/Linux, so the
-   scripts would only run unmodified if these two folders were copied to that root. These lines were
-   changed to relative paths (e.g. `"Exante_IOp/data.csv"`), so the demo runs directly after setting
-   the working directory to the repository root (§3) — no other line was changed.
-
-No estimation function, statistical method, or numerical result was altered beyond restoring the
-code that was already used to produce them.
-
-**Reorganisation specific to this replication package (not on GitHub).** On top of the three fixes
-above, this package differs from the GitHub repository in two purely organisational ways, done for
-the Nature submission and not pushed back to GitHub:
-
-- `shapley.R` and `functions_shapley.R` (and their documentation, `Functions_shapley.pdf`) were moved
-  out of `Expost_IOp/` into their own `shapley/` folder, since the Shapley decomposition is a
-  distinct method from the ex-post transformation-tree estimation. `shapley/shapley.R` still relies
-  on `Expost_IOp/functions_exante.R`, `Expost_IOp/functions_expost.R` and `Expost_IOp/data.csv`, so
-  `Expost_IOp/` must be kept alongside `shapley/`.
-- The background reference papers that were bundled in `Exante_IOp/` and `Expost_IOp/` on GitHub
-  (Brunori et al., Salas-Rojo & Rodríguez) were removed from this package, since they are third-party
-  copyrighted publications rather than original software documentation. The authors' own function
-  documentation (`Functions_exante.pdf`, `Functions_expost.pdf`, `Functions_shapley.pdf`) was kept.

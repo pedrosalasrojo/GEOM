@@ -1,16 +1,30 @@
 
 #         Author: Pedro Salas Rojo, Paolo Brunori, and Pedro Torres-Lopez#         Name of project:Apply Shapley-value decomposition to IOp
 
-rm(list = ls(all.names = TRUE)) 
+rm(list = ls(all.names = TRUE))
 library(dplyr)
 
-source("Expost_IOp/functions_exante.R")
-source("Expost_IOp/functions_expost.R")
-source("shapley/functions_shapley.R")
+# Locate this script's own folder, so paths below work regardless of the
+# current working directory (works via RStudio "Source", source(), or Rscript)
+get_script_dir <- function() {
+  cmd_args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- sub("^--file=", "", cmd_args[grep("^--file=", cmd_args)])
+  if (length(file_arg) == 1) return(dirname(normalizePath(file_arg)))
+  for (fr in rev(sys.frames())) {
+    if (!is.null(fr$ofile)) return(dirname(normalizePath(fr$ofile)))
+  }
+  warning("Could not auto-detect script location; using current working directory instead.")
+  getwd()
+}
+repo_root <- dirname(get_script_dir())
+
+source(file.path(repo_root, "Expost_IOp", "functions_exante.R"))
+source(file.path(repo_root, "Expost_IOp", "functions_expost.R"))
+source(file.path(repo_root, "shapley", "functions_shapley.R"))
 
 # Get data, define model, define circumstances
 
-data <- read.csv("Expost_IOp/data.csv")
+data <- read.csv(file.path(repo_root, "Expost_IOp", "data.csv"))
 
 circum <- c("eth", "focc", "fedu", "sex")
 
