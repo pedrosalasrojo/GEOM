@@ -42,9 +42,6 @@ GEOM/
 
 All functions are documented in the accompanying PDF files. `data.csv` in each folder is a small
 simulated dataset used only to demonstrate the code; it is not the data used in the published paper.
-Background reference papers (Brunori et al., Salas-Rojo & Rodríguez) that accompanied the code on
-GitHub were removed from this package for copyright reasons — they are third-party publications, not
-originally-authored software documentation; see them at their published venues or on GitHub instead.
 
 ---
 
