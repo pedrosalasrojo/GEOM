@@ -1,8 +1,7 @@
-# GEOM — Code and Software Submission
+# GEOM — Replication Package
 
 Replication package for the R functions used to estimate **Inequality of Opportunity (IOp)** in the
-**Global Estimates of Opportunity and Mobility (GEOM)** database, prepared for the Nature Portfolio
-"Code and Software Submission Checklist".
+**Global Estimates of Opportunity and Mobility (GEOM)** database.
 
 - **Database:** https://geom.ecineq.org/
 - **Code repository (open source, GitHub):** https://github.com/pedrosalasrojo/GEOM
@@ -128,11 +127,18 @@ needs compiling.
 
 **Instructions to run on data**
 
-Each demo script locates its own folder automatically, so there is no need to set the working
-directory first — just open a script and run it, from RStudio (open the file and click "Source"),
-from an R console (`source()` with the script's path), or from a terminal (`Rscript` with the
-script's path). Each script is self-contained (it clears the workspace and loads what it needs), so
-they can be run in any order:
+Open a script and, near the top, edit this line:
+
+```r
+YOUR_PATH <- "PATH/TO/YOUR/FOLDER"
+```
+
+replacing the placeholder with the full path to the folder that contains `Exante_IOp/`,
+`Expost_IOp/` and `shapley/` on your computer (e.g. `"C:/Users/yourname/Downloads/GEOM"` on
+Windows, or `"~/GEOM"` on macOS/Linux). Once that line is set, run the rest of the script however
+you prefer: source the whole file (RStudio "Source", `source()` from an R console, or `Rscript`
+from a terminal), or run it one line at a time. Each script is self-contained (it clears the
+workspace and loads what it needs), so they can be run in any order:
 
 ```r
 source("Exante_IOp/exante_iop.R")            # ex-ante IOp: ctree + random forest
@@ -141,12 +147,11 @@ source("Expost_IOp/expost_iop.R")            # ex-post IOp: transformation tree 
 source("shapley/shapley.R")                  # Shapley-value decomposition of IOp
 ```
 
-Equivalently, from a terminal: `Rscript Exante_IOp/exante_iop.R`, etc. (for the Shapley demo:
-`Rscript shapley/shapley.R`). Note that `shapley/shapley.R` reuses the functions and data from
-`Expost_IOp/` (it sources `Expost_IOp/functions_exante.R` and `Expost_IOp/functions_expost.R`, and
-reads `Expost_IOp/data.csv`), so `Expost_IOp/` must stay next to `shapley/` even if you only want to
-run the Shapley demo. All four scripts set a random seed (`set.seed()`) before every stochastic
-step, so the numeric results below are exactly reproducible.
+Note that `shapley/shapley.R` reuses the functions and data from `Expost_IOp/` (it sources
+`Expost_IOp/functions_exante.R` and `Expost_IOp/functions_expost.R`, and reads
+`Expost_IOp/data.csv`), so `Expost_IOp/` must stay next to `shapley/` even if you only want to run
+the Shapley demo. All four scripts set a random seed (`set.seed()`) before every stochastic step,
+so the numeric results below are exactly reproducible.
 
 **Expected output**
 

@@ -4,27 +4,18 @@
 rm(list = ls(all.names = TRUE))
 library(dplyr)
 
-# Locate this script's own folder, so paths below work regardless of the
-# current working directory (works via RStudio "Source", source(), or Rscript)
-get_script_dir <- function() {
-  cmd_args <- commandArgs(trailingOnly = FALSE)
-  file_arg <- sub("^--file=", "", cmd_args[grep("^--file=", cmd_args)])
-  if (length(file_arg) == 1) return(dirname(normalizePath(file_arg)))
-  for (fr in rev(sys.frames())) {
-    if (!is.null(fr$ofile)) return(dirname(normalizePath(fr$ofile)))
-  }
-  warning("Could not auto-detect script location; using current working directory instead.")
-  getwd()
-}
-repo_root <- dirname(get_script_dir())
+# Set this to the folder that contains Exante_IOp/, Expost_IOp/ and shapley/
+# e.g. YOUR_PATH <- "C:/Users/yourname/Downloads/GEOM_replication_package"
+# e.g. YOUR_PATH <- "~/GEOM_replication_package"
+YOUR_PATH <- "PATH/TO/YOUR/FOLDER"
 
-source(file.path(repo_root, "Expost_IOp", "functions_exante.R"))
-source(file.path(repo_root, "Expost_IOp", "functions_expost.R"))
-source(file.path(repo_root, "shapley", "functions_shapley.R"))
+source(file.path(YOUR_PATH, "Expost_IOp", "functions_exante.R"))
+source(file.path(YOUR_PATH, "Expost_IOp", "functions_expost.R"))
+source(file.path(YOUR_PATH, "shapley", "functions_shapley.R"))
 
 # Get data, define model, define circumstances
 
-data <- read.csv(file.path(repo_root, "Expost_IOp", "data.csv"))
+data <- read.csv(file.path(YOUR_PATH, "Expost_IOp", "data.csv"))
 
 circum <- c("eth", "focc", "fedu", "sex")
 
