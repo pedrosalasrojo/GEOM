@@ -45,6 +45,31 @@ simulated dataset used only to demonstrate the code; it is not the data used in 
 
 ---
 
+## Debiased random forest estimates and standard errors
+
+The random forest IOp estimates reported in the paper use the **debiased Gini estimator** and its
+**standard errors** from Escanciano and Terschuur, "Machine Learning Inference on Inequality of
+Opportunity", *Review of Economic Studies* (forthcoming). They were computed with Joël Terschuur's
+`ineqopp` package, which is not reproduced here:
+
+- **Package:** https://github.com/joelters/ineqopp (commit `324d8a50e71e5107853fb839ed2aea0bbd75aef8`),
+  with its dependency https://github.com/joelters/ML (commit `3792ec31bfe78942dc66307799b346fad4f59e3d`).
+- **Call:** `ineqopp::IOp(Y, X, est_method = "Debiased", ML = "CIF", CFit = TRUE, sterr = TRUE,
+  IOp_rel = TRUE, weights = w, ...)`: cross-fitted conditional inference forests, debiased absolute
+  and relative Gini IOp, and their analytic standard errors.
+- **Installation:**
+
+  ```r
+  remotes::install_github("joelters/ML@3792ec31bfe78942dc66307799b346fad4f59e3d")
+  remotes::install_github("joelters/ineqopp@324d8a50e71e5107853fb839ed2aea0bbd75aef8")
+  ```
+
+Everything else in this repository (trees, random forest functions and their parameters, tuning,
+transformation trees, Shapley decomposition and plotting) is unchanged and is what the paper uses. The
+"Random Forest" row in the demo output below is the plug-in estimate from `get_forest`.
+
+---
+
 ## 1. System requirements
 
 **Software dependencies**
