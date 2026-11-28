@@ -64,9 +64,7 @@ Opportunity", *Review of Economic Studies* (forthcoming). They were computed wit
   remotes::install_github("joelters/ineqopp@324d8a50e71e5107853fb839ed2aea0bbd75aef8")
   ```
 
-Everything else in this repository (trees, random forest functions and their parameters, tuning,
-transformation trees, Shapley decomposition and plotting) is unchanged and is what the paper uses. The
-"Random Forest" row in the demo output below is the plug-in estimate from `get_forest`.
+The "Random Forest" row in the demo output below is the plug-in estimate from `get_forest`.
 
 ---
 
