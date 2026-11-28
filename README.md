@@ -67,8 +67,6 @@ the paper's parameters, on the simulated data (section `# Debiased CForest ----`
   remotes::install_github("joelters/ineqopp@324d8a50e71e5107853fb839ed2aea0bbd75aef8")
   ```
 
-  Use these exact commits: other versions of `ineqopp` do not pass `ntree` and `control` to the forest.
-
 The "Random Forest" row in the demo output below is the plug-in estimate from `get_forest`.
 
 ---
