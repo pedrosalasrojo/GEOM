@@ -50,19 +50,24 @@ simulated dataset used only to demonstrate the code; it is not the data used in 
 The random forest IOp estimates reported in the paper use the **debiased Gini estimator** and its
 **standard errors** from Escanciano and Terschuur, "Machine Learning Inference on Inequality of
 Opportunity", *Review of Economic Studies* (forthcoming). They were computed with Joël Terschuur's
-`ineqopp` package, which is not reproduced here:
+`ineqopp` package, which is not reproduced here. `Exante_IOp/exante_iop.R` shows the exact call, with
+the paper's parameters, on the simulated data (section `# Debiased CForest ----`):
 
 - **Package:** https://github.com/joelters/ineqopp (commit `324d8a50e71e5107853fb839ed2aea0bbd75aef8`),
   with its dependency https://github.com/joelters/ML (commit `3792ec31bfe78942dc66307799b346fad4f59e3d`).
 - **Call:** `ineqopp::IOp(Y, X, est_method = "Debiased", ML = "CIF", CFit = TRUE, sterr = TRUE,
   IOp_rel = TRUE, weights = w, ...)`: cross-fitted conditional inference forests, debiased absolute
-  and relative Gini IOp, and their analytic standard errors.
+  and relative Gini IOp, and their analytic standard errors. Forest parameters as in the paper:
+  `ntree = 200`, `mtry = sqrt(k)`, `ctree_control(testtype = "Bonferroni", mincriterion = 0,
+  minbucket = max(round(0.001 * n), 10))`, weights normalised to sum 1, `set.seed(1)`.
 - **Installation:**
 
   ```r
   remotes::install_github("joelters/ML@3792ec31bfe78942dc66307799b346fad4f59e3d")
   remotes::install_github("joelters/ineqopp@324d8a50e71e5107853fb839ed2aea0bbd75aef8")
   ```
+
+  Use these exact commits: other versions of `ineqopp` do not pass `ntree` and `control` to the forest.
 
 The "Random Forest" row in the demo output below is the plug-in estimate from `get_forest`.
 
@@ -97,7 +102,9 @@ The "Random Forest" row in the demo output below is the plug-in estimate from `g
 | latticeExtra | 0.6-31 | dplyr | 1.2.1 |
 
 All packages are on CRAN. Newer CRAN releases of these packages are expected to work; version
-numbers above are reported for exact traceability, not as strict minimum requirements.
+numbers above are reported for exact traceability, not as strict minimum requirements. The
+debiased section of `exante_iop.R` also needs `ineqopp` and `ML` from GitHub, at the commits given
+above (step 3 of §2).
 
 **Operating systems tested**
 
@@ -108,7 +115,7 @@ on macOS and Linux.
 
 **Non-standard hardware**
 
-None. All demos run on a single CPU core, each finishing in about a minute or less (see §3), and
+None. All demos run on a single CPU core, each finishing in about 3.5 minutes or less (see §3), and
 require no GPU, cluster, or specialised hardware.
 
 ---
@@ -129,7 +136,15 @@ require no GPU, cluster, or specialised hardware.
    ))
    ```
 
-3. Clone or download this repository anywhere on disk. No compilation or build step is required
+3. Install `ML` and `ineqopp` from GitHub at the pinned commits (needs the `remotes` package):
+
+   ```r
+   install.packages("remotes")
+   remotes::install_github("joelters/ML@3792ec31bfe78942dc66307799b346fad4f59e3d")
+   remotes::install_github("joelters/ineqopp@324d8a50e71e5107853fb839ed2aea0bbd75aef8")
+   ```
+
+4. Clone or download this repository anywhere on disk. No compilation or build step is required
    beyond installing the R packages above.
 
 **Typical install time on a "normal" desktop computer**
@@ -161,7 +176,7 @@ from a terminal), or run it one line at a time. Each script is self-contained (i
 workspace and loads what it needs), so they can be run in any order:
 
 ```r
-source("Exante_IOp/exante_iop.R")            # ex-ante IOp: ctree + random forest
+source("Exante_IOp/exante_iop.R")            # ex-ante IOp: ctree + random forest + debiased forest
 source("Exante_IOp/exante_iop_withtuning.R") # ex-ante IOp + manual k-fold tuning example
 source("Expost_IOp/expost_iop.R")            # ex-post IOp: transformation tree + plots
 source("shapley/shapley.R")                  # Shapley-value decomposition of IOp
@@ -186,10 +201,19 @@ so the numeric results below are exactly reproducible.
   2 Random Forest No Types 0.178 0.0519 5524.
   ```
 
+  It then prints the debiased Gini IOp (absolute and relative) and its standard errors from
+  `ineqopp`, after a "Fold 1 of 6 ... Fold 6 of 6" trace:
+
+  ```
+             IOp    IOp_rel
+  IOp 0.14534284 0.31954550
+  se  0.01237205 0.02605897
+  ```
+
   A plotted conditional inference tree is also produced (shown in the RStudio Plots pane, or saved
   as `Rplots.pdf` in the working directory when run with `Rscript`).
 
-- **`exante_iop_withtuning.R`** produces the same table as above, plus a second plot showing RMSE
+- **`exante_iop_withtuning.R`** produces the same table as above (without the debiased section), plus a second plot showing RMSE
   against tree depth for the manual tuning example at the end of the script (`tuned_depth`).
 
 - **`expost_iop.R`** prints the selected transformation-tree order and its log-likelihood, and
@@ -218,13 +242,13 @@ Measured on a standard Windows desktop (R 4.6.1, single core, packages pre-insta
 
 | Script | Run time |
 |---|---|
-| `exante_iop.R` | ~20 seconds |
+| `exante_iop.R` | ~3.5 minutes (~20 seconds without the debiased section) |
 | `exante_iop_withtuning.R` | ~20 seconds |
 | `expost_iop.R` | ~40-45 seconds |
 | `shapley.R` | ~1 minute |
 
 Timings varied slightly across repeated runs (four independent runs were used to check this table);
-running all four sequentially takes well under 3 minutes in total.
+running all four sequentially takes about 6 minutes in total.
 
 ---
 
@@ -245,7 +269,8 @@ Each demo script follows the same pattern, which you can adapt to your own datas
 4. Call the estimation functions documented in `Exante_IOp/Functions_exante.pdf` /
    `Expost_IOp/Functions_expost.pdf` / `shapley/Functions_shapley.pdf` (`tune_tree`, `get_tree`,
    `tune_forest`, `get_forest`, `get_trtree`, `shapley`, plotting helpers, etc.)
-   exactly as illustrated in the demo scripts.
+   exactly as illustrated in the demo scripts. For the debiased random forest IOp and its standard
+   errors, call `ineqopp::IOp()` as in the `# Debiased CForest ----` section of `exante_iop.R`.
 
 **(Optional) Reproduction instructions**
 

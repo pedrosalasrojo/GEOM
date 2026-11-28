@@ -139,3 +139,38 @@ results <- rbind(iop, iop2)
 
 # IOp results from Ctree and Random Forest
 results
+
+
+# Debiased CForest ----
+
+# Debiased Gini IOp and its standard errors (Escanciano and Terschuur, Review of
+# Economic Studies, forthcoming), as used for the random forest estimates in the
+# paper. Requires the packages joelters/ML and joelters/ineqopp (see README).
+library(ineqopp)
+
+vars <- c("Sex", "Ethnicity", "F_Occup", "F_Educ", "M_Occup", "M_Educ")
+k <- length(vars)
+n <- nrow(data)
+
+# Same parameters as in the paper: conditional inference forest (ML = "CIF") with
+# 200 trees, mtry = sqrt(k), mincriterion = 0, Bonferroni and
+# minbucket = max(0.1% of n, 10). Weights are normalised to sum 1.
+# CFit = TRUE cross-fits the forest, sterr = TRUE returns the standard errors and
+# IOp_rel = TRUE adds relative IOp (IOp / Gini of income).
+set.seed(1)
+deb <- IOp(Y = data$income,
+           X = as.data.frame(data[vars]),
+           est_method = "Debiased",
+           ML = "CIF",
+           CFit = TRUE,
+           sterr = TRUE,
+           IOp_rel = TRUE,
+           weights = data$weights / sum(data$weights),
+           ntree = 200,
+           mtry = sqrt(k),
+           control = partykit::ctree_control(testtype = "Bonferroni",
+                                             mincriterion = 0,
+                                             minbucket = max(round(n * 0.001), 10)))
+
+# Debiased absolute and relative Gini IOp, with standard errors
+deb$IOp
